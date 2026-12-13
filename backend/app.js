@@ -73,4 +73,15 @@ function createApp(options = {}) {
   return { config, db, services, server, handler, scheduler, listen, close };
 }
 
-module.exports = { createApp };
+let defaultHandler;
+
+function handler(req, res) {
+  if (!defaultHandler) {
+    defaultHandler = createApp().handler;
+  }
+  return defaultHandler(req, res);
+}
+
+handler.createApp = createApp;
+
+module.exports = handler;
