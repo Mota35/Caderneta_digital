@@ -23,7 +23,11 @@ export async function api(path, options = {}) {
     signal,
   } = options;
 
-  const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  if (typeof path !== 'string' || !path.startsWith('/')) {
+    throw new ApiError('O caminho da API deve ser relativo e iniciar com "/".', { status: 0 });
+  }
+
+  const url = `${API_BASE}${path}`;
 
   const init = {
     method,

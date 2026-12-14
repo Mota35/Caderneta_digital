@@ -1,5 +1,5 @@
-/** Configuração central do frontend — altere apenas aqui. */
-export const API_BASE = 'http://localhost:3000';
+/** Base vazia: todos os pedidos usam caminhos relativos ao frontend. */
+export const API_BASE = '';
 
 export const APP_NAME = 'Caderneta Digital';
 
