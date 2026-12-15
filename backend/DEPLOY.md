@@ -53,8 +53,6 @@ Se o projecto ainda não está no GitHub: cria um repositório (pode ser **priva
 6. **Testa**: abre `https://O-TEU-BACKEND.vercel.app/api/health`. Deve aparecer `{"success":true,"data":{"status":"ok"}}`.
    Se aparecer erro, vê **Deployments → (o último) → Logs** e consulta a secção *Problemas comuns* no fim.
 
-O encaminhamento Vercel preserva cada caminho `/api/...` para o router do backend. Não substituas por uma regra que reescreva todos os pedidos directamente para `/api`, porque isso impede as rotas individuais de serem resolvidas.
-
 O primeiro pedido à API cria o teu Coordenador e (se `SEED_DEMO_DATA=true`) os dados de exemplo. Pode demorar alguns segundos.
 
 ## Passo 4 — Vercel: o frontend

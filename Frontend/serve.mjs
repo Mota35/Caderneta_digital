@@ -12,7 +12,6 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3001;
 const ROOT = __dirname;
-const API_PORT = Number(process.env.API_PORT) || 3000;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -39,30 +38,6 @@ function safePath(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url && req.url.startsWith('/api/')) {
-    const target = new URL(req.url, `http://127.0.0.1:${API_PORT}`);
-    const proxy = http.request(
-      {
-        hostname: '127.0.0.1',
-        port: API_PORT,
-        path: `${target.pathname}${target.search}`,
-        method: req.method,
-        headers: { ...req.headers, host: `127.0.0.1:${API_PORT}` },
-      },
-      (proxyRes) => {
-        res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
-        proxyRes.pipe(res);
-      },
-    );
-
-    proxy.on('error', () => {
-      res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ success: false, message: 'Não foi possível ligar ao backend local.' }));
-    });
-    req.pipe(proxy);
-    return;
-  }
-
   const filePath = safePath(req.url);
   if (!filePath) {
     res.writeHead(403).end('Forbidden');
