@@ -1,5 +1,13 @@
-/** Configuração central do frontend — altere apenas aqui. */
-export const API_BASE = 'http://localhost:3000';
+﻿/** Configuracao central do frontend.
+ * - Em producao (Vercel): usa base vazia para pedidos relativos ao mesmo dominio
+ *   (o vercel.json do frontend faz proxy/rewrite de /api para o backend).
+ * - Em desenvolvimento local: aponta directamente para o backend em localhost:3000.
+ */
+const _isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+export const API_BASE = _isLocalHost ? 'http://localhost:3000' : '';
 
 export const APP_NAME = 'Caderneta Digital';
 

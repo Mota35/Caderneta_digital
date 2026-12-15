@@ -279,6 +279,12 @@ test('entrada da Vercel (api/index.js): trata pedidos HTTP reais com configuraç
   }
 });
 
+test('backend/app.js exporta um handler HTTP e mantém a fábrica createApp', () => {
+  const app = require('../app');
+  assert.equal(typeof app, 'function');
+  assert.equal(typeof app.createApp, 'function');
+});
+
 test('entrada da Vercel: se a aplicação não arranca, devolve 500 JSON genérico (sem detalhes)', async () => {
   const fs = require('node:fs');
   const os = require('node:os');
