@@ -66,13 +66,12 @@ O primeiro pedido à API cria o teu Coordenador e (se `SEED_DEMO_DATA=true`) os 
 ```json
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://O-TEU-BACKEND.vercel.app/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/api/:path*", "destination": "https://O-TEU-BACKEND.vercel.app/api/:path*" }
   ]
 }
 ```
 
-   **Porquê?** Assim o browser só fala com o teu site (`…front.vercel.app`) e a Vercel encaminha `/api/...` para o backend. Desta forma o login por cookie funciona sem problemas de segurança entre domínios. A segunda regra faz as páginas internas (ex.: `/alunos`) funcionarem ao recarregar.
+   **Porquê?** Assim o browser só fala com o teu site (`…front.vercel.app`) e a Vercel encaminha `/api/...` para o backend. Desta forma o login por cookie funciona sem problemas de segurança entre domínios. As páginas do frontend são ficheiros HTML próprios (por exemplo, `pages/alunos.html`), por isso não é necessária uma regra global de fallback para `/index.html`.
 5. Faz commit e push; a Vercel volta a publicar sozinha.
 
 ## Passo 5 — Ligar os dois
@@ -113,7 +112,7 @@ Sem essas variáveis, `npm start` usa o ficheiro `data/database.json`, como ante
 | `500 Erro interno do servidor` em tudo | Chave do Supabase errada, URL errado, ou o `schema.sql` não foi executado. Os Logs mostram `Supabase caderneta_load falhou (HTTP …)`. |
 | Login funciona mas fica sempre deslogado | O frontend está a chamar o backend directamente (outro domínio) em vez de `/api/...` relativo; ver Passo 4.3. |
 | `403 Origem do pedido não autorizada` ao gravar | `CORS_ORIGINS` não é exactamente o endereço do frontend (confere `https`, sem `/` final) ou faltou o *Redeploy*. |
-| Páginas do frontend dão 404 ao recarregar | Falta a regra `"/(.*)" → "/index.html"` no `vercel.json` do frontend. |
+| Uma página interna dá 404 ao recarregar | Confirma que o HTML dessa página está incluído no deploy e que o Root Directory da Vercel aponta para `Frontend`. |
 | Tudo lento no primeiro pedido | Normal (arranque a frio). Mantém a região da Vercel e do Supabase próximas. |
 
 ## Limitações a conhecer

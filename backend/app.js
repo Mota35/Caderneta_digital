@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const http = require('node:http');
 const { createConfig } = require('./config/config');
@@ -23,7 +23,7 @@ function createDriver(config) {
 /**
  * Monta a aplicação (base de dados, serviços, rotas e servidor HTTP) sem a
  * iniciar, o que permite aos testes criar instâncias isoladas e à Vercel
- * usar `handler` directamente.
+ * usar handler directamente.
  */
 function createApp(options = {}) {
   const config = options.config || createConfig();
@@ -73,15 +73,19 @@ function createApp(options = {}) {
   return { config, db, services, server, handler, scheduler, listen, close };
 }
 
-let defaultHandler;
-
+// Export compatível com Vercel e com os imports existentes:
+// - exporta uma função (handler) como module.exports para poder ser usada
+//   directamente como função serverless (ex.: Vercel a apontar para app.js/app.cjs).
+// - mantém createApp acessível (destructuring e propriedade) para server.js, api/index.js e testes.
+let defaultApp;
 function handler(req, res) {
-  if (!defaultHandler) {
-    defaultHandler = createApp().handler;
-  }
-  return defaultHandler(req, res);
+  if (!defaultApp) defaultApp = createApp();
+  return defaultApp.handler(req, res);
 }
 
 handler.createApp = createApp;
+handler.handler = handler;
 
 module.exports = handler;
+module.exports.createApp = createApp;
+module.exports.default = handler;
