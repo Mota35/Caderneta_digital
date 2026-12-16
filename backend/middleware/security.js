@@ -13,13 +13,30 @@ function applySecurityHeaders(res) {
   res.setHeader('Cache-Control', 'no-store');
 }
 
+function isAllowedOrigin(origin, config) {
+  if (!origin) return false;
+  if (config.corsOrigins.includes(origin)) return true;
+  // Em produção na Vercel o frontend (projecto separado) faz rewrite/proxy de /api
+  // para o backend, pelo que o Origin recebido pode ser o domínio *.vercel.app do frontend.
+  // Aceitamos essas origens apenas quando a app está atrás de proxy confiável (Vercel).
+  if (config.trustProxy) {
+    try {
+      const url = new URL(origin);
+      if (url.protocol === 'https:' && url.hostname.endsWith('.vercel.app')) return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 /**
  * CORS com lista explícita de origens (necessário para cookies com credenciais).
  * Devolve true se o pedido era um pré-pedido OPTIONS já respondido.
  */
 function applyCors(req, res, config) {
   const origin = req.headers.origin;
-  const allowed = Boolean(origin) && config.corsOrigins.includes(origin);
+  const allowed = isAllowedOrigin(origin, config);
 
   if (allowed) {
     res.setHeader('Access-Control-Allow-Origin', origin);
@@ -47,8 +64,9 @@ function applyCors(req, res, config) {
 function assertTrustedOrigin(req, config) {
   const origin = req.headers.origin;
   if (!origin || !STATE_CHANGING.has(req.method)) return;
-  if (config.corsOrigins.includes(origin)) return;
+  if (isAllowedOrigin(origin, config)) return;
   try {
+    // Mesmo host (pedido directo / same-origin / proxy com host preservado).
     if (new URL(origin).host === req.headers.host) return;
   } catch {
     // origem malformada: recusada abaixo
